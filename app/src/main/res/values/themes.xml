@@ -2,4 +2,12 @@
 <resources>
 
     <style name="Theme.FieldVisitTimeTracker" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.FieldVisitTimeTracker.Splash" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <!-- Not the launcher icon itself, which Android 11 and older would crop. -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.FieldVisitTimeTracker</item>
+    </style>
 </resources>

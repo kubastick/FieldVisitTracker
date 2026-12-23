@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Fits the circle that no launcher crops. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.94"
+        android:scaleY="0.94">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M35,37H51A9,9 0 0,1 60,46V62A9,9 0 0,1 51,71H35A9,9 0 0,1 26,62V46A9,9 0 0,1 35,37zM34,54a9,9 0 1,0 18,0a9,9 0 1,0 -18,0z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M40.5,54a2.5,2.5 0 1,0 5.0,0a2.5,2.5 0 1,0 -5.0,0z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M61.5,61H82V75H80V71H61.5zM76,61h1.4v3h-1.4zM72,61h1.4v3h-1.4zM68,61h1.4v5.5h-1.4zM64,61h1.4v3h-1.4z" />
+    </group>
+</vector>

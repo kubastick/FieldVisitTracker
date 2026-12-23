@@ -1,3 +1,54 @@
 <resources>
     <string name="app_name">Field Visit Time Tracker</string>
+
+    <string name="back">Back</string>
+    <string name="load_failed">Your visits couldn\'t be loaded. Close the app and open it again.</string>
+
+    <string name="start_visit_title">Start a visit</string>
+    <string name="customer_label">Customer</string>
+    <string name="job_name_label">Job name</string>
+    <string name="job_name_example">For example, boiler service</string>
+    <string name="job_name_limit_reached">Job names can be up to %1$d characters.</string>
+    <string name="start_visit">Start visit</string>
+    <string name="start_visit_failed">The visit couldn\'t be started. Try again.</string>
+
+    <string name="working">Working</string>
+    <string name="paused_since">Paused since %1$s</string>
+    <string name="worked_description">%1$s worked</string>
+    <string name="started_label">Started</string>
+    <string name="breaks_label">Breaks</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="finish">Finish</string>
+    <string name="visit_change_failed">That change couldn\'t be saved. Try again.</string>
+    <string name="finish_visit_title">Finish this visit?</string>
+    <string name="finish_visit_message">Timing stops and the visit moves to your history. You can add a note next.</string>
+    <string name="finish_visit">Finish visit</string>
+    <string name="keep_tracking">Keep tracking</string>
+
+    <string name="history_title">History</string>
+    <string name="history_loading">Loading your visits</string>
+    <string name="history_empty_title">No visits yet</string>
+    <string name="history_empty_message">Finish a visit and it will be listed here with the time you worked.</string>
+    <string name="history_has_note">Has a note</string>
+    <string name="time_range">%1$s to %2$s</string>
+
+    <string name="visit_title">Visit</string>
+    <string name="visit_not_found">This visit no longer exists.</string>
+    <string name="worked_label">Worked</string>
+    <string name="finished_label">Finished</string>
+    <string name="break_label">Break</string>
+    <string name="note_label">Private note</string>
+    <string name="note_hint">Optional. Your note won\'t be included in exports.</string>
+    <string name="note_limit_reached">Notes can be up to %1$d characters.</string>
+    <string name="save_note">Save note</string>
+    <string name="note_saved">Note saved</string>
+    <string name="note_save_failed">The note couldn\'t be saved. Try again.</string>
+    <string name="discard_note_title">Leave without saving the note?</string>
+    <string name="discard_note">Leave without saving</string>
+    <string name="keep_editing">Keep editing</string>
+
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_seconds">%1$d s</string>
 </resources>
