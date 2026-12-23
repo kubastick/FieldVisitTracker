@@ -1,12 +1,21 @@
 package localhost.company.myapplication.presentation.screens.visit_details
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -23,8 +32,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,13 +50,18 @@ import localhost.company.myapplication.domain.customer.models.Customer
 import localhost.company.myapplication.domain.visit.models.Visit
 import localhost.company.myapplication.domain.visit.models.VisitBreak
 import localhost.company.myapplication.presentation.components.ErrorMessage
+import localhost.company.myapplication.presentation.components.LargeButton
 import localhost.company.myapplication.presentation.components.ScreenTopBar
 import localhost.company.myapplication.presentation.components.VisitTape
+import localhost.company.myapplication.presentation.components.bottomBarInsets
 import localhost.company.myapplication.presentation.screens.visit_details.components.NoteEditor
 import localhost.company.myapplication.presentation.screens.visit_details.components.VisitTimeline
 import localhost.company.myapplication.presentation.utils.durationText
 import localhost.company.myapplication.presentation.utils.rememberVisitTimeFormat
 import localhost.company.myapplication.ui.theme.FieldVisitTimeTrackerTheme
+
+/** In a shorter window, such as in landscape, the bar and the keyboard would cover the note. */
+private val MinHeightForSaveBar = 600.dp
 
 @Composable
 fun VisitDetailsScreen(
@@ -80,18 +99,47 @@ fun VisitDetailsContent(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     var isConfirmingLeave by rememberSaveable { mutableStateOf(false) }
+    var isNoteFocused by remember { mutableStateOf(false) }
     val hasUnsavedNote = state is VisitDetailsUiState.Loaded && state.hasUnsavedNote
+    val isEditingNote = state is VisitDetailsUiState.Loaded && (isNoteFocused || hasUnsavedNote)
+    val canSaveNote = hasUnsavedNote && !state.isSavingNote
+    val isWindowShort = LocalWindowInfo.current.containerDpSize.height < MinHeightForSaveBar
+    val focusManager = LocalFocusManager.current
+    val onSaveClick = {
+        focusManager.clearFocus()
+        onSaveNoteClick()
+    }
 
+    ClearFocusWhenKeyboardCloses()
     BackHandler(enabled = hasUnsavedNote) { isConfirmingLeave = true }
 
     Scaffold(
+        modifier = Modifier.pointerInput(focusManager) {
+            detectTapGestures { focusManager.clearFocus() }
+        },
         topBar = {
             ScreenTopBar(
                 title = stringResource(R.string.visit_title),
                 onBack = { if (hasUnsavedNote) isConfirmingLeave = true else onBack() },
+                actions = {
+                    if (isEditingNote && isWindowShort) {
+                        TextButton(onClick = onSaveClick, enabled = canSaveNote) {
+                            Text(stringResource(R.string.save_note))
+                        }
+                    }
+                },
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.imePadding()) },
+        bottomBar = {
+            SaveNoteBar(
+                isVisible = isEditingNote && !isWindowShort,
+                canSave = canSaveNote,
+                onSaveClick = onSaveClick,
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        // Includes the keyboard, which the content has to stay clear of when there is no bar.
+        contentWindowInsets = WindowInsets.safeDrawing,
     ) { padding ->
         val modifier = Modifier.padding(padding)
         when (state) {
@@ -105,10 +153,8 @@ fun VisitDetailsContent(
             is VisitDetailsUiState.Loaded -> LoadedVisit(
                 state = state,
                 onNoteChange = onNoteChange,
-                onSaveNoteClick = onSaveNoteClick,
-                modifier = modifier
-                    .consumeWindowInsets(padding)
-                    .imePadding(),
+                onNoteFocusChange = { isNoteFocused = it },
+                modifier = modifier,
             )
         }
     }
@@ -124,11 +170,44 @@ fun VisitDetailsContent(
     }
 }
 
+/** Android leaves the cursor in the text field after the keyboard is closed. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ClearFocusWhenKeyboardCloses() {
+    val focusManager = LocalFocusManager.current
+    val windowInfo = LocalWindowInfo.current
+    val isKeyboardVisible = WindowInsets.isImeVisible
+
+    LaunchedEffect(isKeyboardVisible) {
+        // A dialog or another app also hides the keyboard, but the user will return to the note.
+        if (!isKeyboardVisible && windowInfo.isWindowFocused) focusManager.clearFocus()
+    }
+}
+
+@Composable
+private fun SaveNoteBar(isVisible: Boolean, canSave: Boolean, onSaveClick: () -> Unit) {
+    AnimatedVisibility(
+        visible = isVisible,
+        enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+        exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
+    ) {
+        LargeButton(
+            text = stringResource(R.string.save_note),
+            onClick = onSaveClick,
+            enabled = canSave,
+            modifier = Modifier
+                .fillMaxWidth()
+                .bottomBarInsets()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+        )
+    }
+}
+
 @Composable
 private fun LoadedVisit(
     state: VisitDetailsUiState.Loaded,
     onNoteChange: (String) -> Unit,
-    onSaveNoteClick: () -> Unit,
+    onNoteFocusChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val visit = state.visit
@@ -164,10 +243,8 @@ private fun LoadedVisit(
         NoteEditor(
             note = state.noteDraft,
             isLimitHit = state.isNoteLimitHit,
-            canSave = state.hasUnsavedNote && !state.isSavingNote,
             onNoteChange = onNoteChange,
-            onSaveClick = onSaveNoteClick,
-            modifier = sidePadding,
+            modifier = sidePadding.onFocusChanged { onNoteFocusChange(it.hasFocus) },
         )
         Spacer(Modifier.height(24.dp))
     }

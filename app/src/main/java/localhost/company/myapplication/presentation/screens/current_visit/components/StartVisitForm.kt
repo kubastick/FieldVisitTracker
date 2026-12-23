@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import localhost.company.myapplication.R
 import localhost.company.myapplication.domain.customer.models.Customer
 import localhost.company.myapplication.presentation.components.LargeButton
+import localhost.company.myapplication.presentation.components.bottomBarInsets
 import localhost.company.myapplication.presentation.screens.current_visit.CurrentVisitUiState
 import localhost.company.myapplication.presentation.screens.current_visit.MAX_JOB_NAME_LENGTH
 

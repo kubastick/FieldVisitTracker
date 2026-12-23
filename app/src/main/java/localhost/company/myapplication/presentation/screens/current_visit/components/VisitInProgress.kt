@@ -42,6 +42,7 @@ import localhost.company.myapplication.domain.visit.models.Visit
 import localhost.company.myapplication.presentation.components.LargeButton
 import localhost.company.myapplication.presentation.components.LargeOutlinedButton
 import localhost.company.myapplication.presentation.components.VisitTape
+import localhost.company.myapplication.presentation.components.bottomBarInsets
 import localhost.company.myapplication.presentation.screens.current_visit.CurrentVisitUiState
 import localhost.company.myapplication.presentation.utils.durationText
 import localhost.company.myapplication.presentation.utils.rememberVisitTimeFormat

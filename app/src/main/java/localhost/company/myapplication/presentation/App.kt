@@ -1,5 +1,6 @@
 package localhost.company.myapplication.presentation
 
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,6 +12,9 @@ import androidx.navigation.compose.rememberNavController
 import localhost.company.myapplication.presentation.screens.current_visit.CurrentVisitScreen
 import localhost.company.myapplication.presentation.screens.history.HistoryScreen
 import localhost.company.myapplication.presentation.screens.visit_details.VisitDetailsScreen
+
+/** The screen underneath moves this many times less than the one sliding over it. */
+private const val PARALLAX = 4
 
 /** Calls [onReady] once there is something to show, so that the splash screen can go away. */
 @Composable
@@ -24,7 +28,14 @@ fun App(onReady: () -> Unit) {
         if (isOnCurrentVisit == false) onReady()
     }
 
-    NavHost(navController = navController, startDestination = CurrentVisitRoute) {
+    NavHost(
+        navController = navController,
+        startDestination = CurrentVisitRoute,
+        enterTransition = { slideIntoContainer(SlideDirection.Start) },
+        exitTransition = { slideOutOfContainer(SlideDirection.Start) { it / PARALLAX } },
+        popEnterTransition = { slideIntoContainer(SlideDirection.End) { it / PARALLAX } },
+        popExitTransition = { slideOutOfContainer(SlideDirection.End) },
+    ) {
         composable<CurrentVisitRoute> {
             CurrentVisitScreen(
                 onLoaded = onReady,

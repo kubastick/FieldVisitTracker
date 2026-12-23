@@ -1,4 +1,4 @@
-package localhost.company.myapplication.presentation.screens.current_visit.components
+package localhost.company.myapplication.presentation.components
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
