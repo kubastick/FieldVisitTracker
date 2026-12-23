@@ -13,13 +13,14 @@ fun at(time: String): Instant = Instant.parse("2026-01-05T$time:00Z")
 
 fun visit(
     id: Long = 1,
+    customer: Customer = bakery,
     startedAt: Instant = at("08:00"),
     finishedAt: Instant? = null,
     breaks: List<VisitBreak> = emptyList(),
     note: String? = null,
 ) = Visit(
     id = id,
-    customer = bakery,
+    customer = customer,
     jobName = "Boiler service",
     startedAt = startedAt,
     finishedAt = finishedAt,

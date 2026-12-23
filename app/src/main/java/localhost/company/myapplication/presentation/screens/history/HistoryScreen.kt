@@ -14,12 +14,22 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -29,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.Instant
+import kotlinx.coroutines.launch
 import localhost.company.myapplication.R
 import localhost.company.myapplication.domain.customer.models.Customer
 import localhost.company.myapplication.domain.visit.models.Visit
@@ -36,9 +47,11 @@ import localhost.company.myapplication.presentation.components.ErrorMessage
 import localhost.company.myapplication.presentation.components.ScreenTopBar
 import localhost.company.myapplication.presentation.screens.history.components.EmptyHistory
 import localhost.company.myapplication.presentation.screens.history.components.HistorySkeleton
+import localhost.company.myapplication.presentation.screens.history.components.ShareDialog
 import localhost.company.myapplication.presentation.utils.VisitTimeFormat
 import localhost.company.myapplication.presentation.utils.durationText
 import localhost.company.myapplication.presentation.utils.rememberVisitTimeFormat
+import localhost.company.myapplication.presentation.utils.shareText
 import localhost.company.myapplication.ui.theme.FieldVisitTimeTrackerTheme
 
 @Composable
@@ -48,8 +61,36 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val timeFormat by rememberUpdatedState(rememberVisitTimeFormat())
 
-    HistoryContent(state = state, onBack = onBack, onVisitClick = onVisitClick)
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is HistoryUiEvent.ShareSummary -> {
+                    val text = event.summary.toPlainText(resources, timeFormat)
+                    if (!context.shareText(text)) {
+                        // Launched, so that another customer can be shared while this is showing.
+                        launch {
+                            snackbarHostState.showSnackbar(
+                                resources.getString(R.string.share_too_long),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    HistoryContent(
+        state = state,
+        onBack = onBack,
+        onVisitClick = onVisitClick,
+        onShareClick = viewModel::onShareClick,
+        snackbarHostState = snackbarHostState,
+    )
 }
 
 @Composable
@@ -57,9 +98,27 @@ fun HistoryContent(
     state: HistoryUiState,
     onBack: () -> Unit,
     onVisitClick: (visitId: Long) -> Unit,
+    onShareClick: (Customer) -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+    var isChoosingCustomer by rememberSaveable { mutableStateOf(false) }
+    val customers = (state as? HistoryUiState.Loaded)?.customers.orEmpty()
+
     Scaffold(
-        topBar = { ScreenTopBar(title = stringResource(R.string.history_title), onBack = onBack) },
+        topBar = {
+            ScreenTopBar(
+                title = stringResource(R.string.history_title),
+                onBack = onBack,
+                actions = {
+                    if (customers.isNotEmpty()) {
+                        TextButton(onClick = { isChoosingCustomer = true }) {
+                            Text(stringResource(R.string.share))
+                        }
+                    }
+                },
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         when (state) {
             HistoryUiState.Loading -> HistorySkeleton(Modifier.padding(padding))
@@ -73,6 +132,17 @@ fun HistoryContent(
                 VisitList(state.visits, onVisitClick, padding)
             }
         }
+    }
+
+    if (isChoosingCustomer && customers.isNotEmpty()) {
+        ShareDialog(
+            customers = customers,
+            onCustomerClick = { customer ->
+                isChoosingCustomer = false
+                onShareClick(customer)
+            },
+            onDismiss = { isChoosingCustomer = false },
+        )
     }
 }
 
@@ -168,6 +238,7 @@ private fun HistoryPreview() {
             state = HistoryUiState.Loaded(listOf(visit, visit.copy(id = 2, note = null))),
             onBack = {},
             onVisitClick = {},
+            onShareClick = {},
         )
     }
 }

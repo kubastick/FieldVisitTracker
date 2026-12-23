@@ -31,6 +31,14 @@
     <string name="history_empty_title">No visits yet</string>
     <string name="history_empty_message">Finish a visit and it will be listed here with the time you worked.</string>
     <string name="history_has_note">Has a note</string>
+    <string name="share">Share</string>
+    <string name="share_title">Share visits</string>
+    <string name="share_message">Choose a customer to share a summary of their completed visits. Private notes aren\'t included.</string>
+    <string name="share_too_long">This customer has too many visits to share in one summary.</string>
+    <string name="cancel">Cancel</string>
+    <string name="summary_title">Completed visits for %1$s</string>
+    <string name="summary_job">%1$s: %2$s</string>
+    <string name="summary_total">Total time: %1$s</string>
     <string name="time_range">%1$s to %2$s</string>
 
     <string name="visit_title">Visit</string>
